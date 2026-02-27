@@ -20,20 +20,13 @@ import seaborn as sns
 import matplotlib.pyplot as plt
 
 top_states = df['uf'].value_counts().head(10)
-
-sns.barplot(x=top_states.values, y=top_states.index)
-plt.title("Top 10 Estados com mais acidentes")
-plt.show()
+top_states
 # %%
 df["hora"] = df["data_inversa"].dt.hour
 contagem_hora = df["hora"].value_counts()
-sns.barplot(x=contagem_hora.index, y=contagem_hora.values)
-plt.title("Acidentes por Hora do Dia")
-plt.xlabel("Hora")
-plt.ylabel("Quantidade de Acidentes")
-plt.show()
-# %%
+contagem_hora
 
+# %%
 df["mes"] = df["data_inversa"].dt.month
 #%%
 sns.countplot(x='mes', data=df)
@@ -42,4 +35,64 @@ plt.show()
 df.head(1)
 
 # %%
+clima = df["condicao_metereologica"].value_counts()
+clima
+# %%
 
+df.groupby(by="uf")[["mortos", "pessoas"]].sum().sort_values(by="mortos", ascending=False)
+
+#%%
+#TAXA DE MORTALIDADE POR UF
+taxa = df.groupby(by="uf").agg({
+    "mortos": "sum",
+    "pessoas": "sum"
+}).sort_values(by="mortos", ascending=False)
+taxa["taxa_mortalidade"] = taxa["mortos"] / taxa["pessoas"]
+taxa["taxa_mortalidade"].sort_values(ascending=False)
+
+# %%
+df.groupby(by="dia_semana")[["mortos"]].sum().sort_values(by="mortos", ascending=False)
+#%%
+#FASE DO DIA X SEVERIDADE
+df.groupby(by="fase_dia")[["mortos","feridos_graves"]].sum().sort_values(by="mortos", 
+                                                            ascending=False)
+#%%
+#CONDIÇÃO METEREOLÓGICA X SEVERIDADE
+df.groupby(by="condicao_metereologica").agg({
+    "mortos": "sum",
+    "feridos_graves": "sum",
+}).sort_values(by=["mortos", "feridos_graves"], ascending=False)
+#%%
+df.groupby(by="tipo_acidente")[["mortos"]].sum().sort_values("mortos", ascending=False)
+#%%
+taxa_tipo = df.groupby("tipo_acidente").agg({
+    "mortos": "sum",
+    "data_inversa": "count"
+})
+taxa_tipo["taxa_mortalidade_tipo"] = taxa_tipo["mortos"] / taxa_tipo["data_inversa"]
+taxa_tipo["taxa_mortalidade_tipo"].sort_values(ascending=False)
+# %%
+#TIPO DE PISTA X GRAVIDADE
+df.groupby(by="tipo_pista")["mortos"].sum().sort_values(ascending=False)
+#%%
+df.groupby(by="tracado_via")["mortos"].sum().sort_values(ascending=False)
+# %%
+df[["veiculos", "mortos"]].corr(numeric_only=True)
+# %%
+df[["pessoas", "feridos"]].corr(numeric_only=True)
+#%%
+df.groupby(by="veiculos")[["mortos"]].mean().sort_values(by="mortos", ascending=False)
+#%%
+df.sort_values(by="veiculos", ascending=False)
+#%%
+#CALCULAR SEVERIDADE
+df["indice_severidade"] = (
+    df["mortos"] * 6  +
+    df["feridos_graves"] * 5 +
+    df["feridos_leves"] * 0.3
+)
+df[["mortos", "feridos_graves", "feridos_leves", "indice_severidade"]].sort_values(by="indice_severidade", ascending=False).head(10)
+
+# %%
+df["indice_severidade"].describe()
+# %%
